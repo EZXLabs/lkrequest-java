@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/EZXLabs/lkrequest-java/security/advisories/new
+    about: Report vulnerabilities privately, as SECURITY.md describes.
+  - name: Fingerprint and wire-level issues
+    url: https://github.com/EZXLabs/lkrequest-rs/issues
+    about: What is sent on the wire comes from the Rust library; report fingerprint mismatches there.

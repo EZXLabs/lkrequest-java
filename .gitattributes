@@ -1,0 +1,11 @@
+# Keep text files LF in the repository and in every working tree, so a checkout with
+# core.autocrlf=true cannot turn a small change into a whole-file line-ending diff.
+* text=auto eol=lf
+
+# Never let the rule above touch binary content.
+*.dylib binary
+*.so    binary
+*.dll   binary
+*.jar   binary
+*.p12   binary
+*.png   binary

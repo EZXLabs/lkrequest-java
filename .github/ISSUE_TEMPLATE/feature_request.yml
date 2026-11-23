@@ -1,0 +1,35 @@
+name: Feature request
+description: Suggest an API or a capability for lkrequest-java.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        lkrequest-java binds the C ABI of the [Rust library](https://github.com/EZXLabs/lkrequest-rs). New browser presets, protocol behavior and other changes to what is sent on the wire are requested there; a native capability that already exists but has no Java API is requested here.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API
+      description: What would you like to write? A code sketch helps.
+      render: java
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Workarounds you use now, or other designs you considered.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the existing issues.
+          required: true

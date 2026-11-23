@@ -1,0 +1,73 @@
+name: Bug report
+description: Something in lkrequest-java does not work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. For a security vulnerability, do not open an issue: follow [SECURITY.md](https://github.com/EZXLabs/lkrequest-java/blob/main/SECURITY.md) instead.
+
+        What is sent on the wire (TLS, HTTP/2 and HTTP/3 fingerprints) comes from the [Rust library](https://github.com/EZXLabs/lkrequest-rs/issues). If a request reaches the server but does not look like the browser it should, report it there.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: The smallest code that shows the problem. Use a public or local endpoint, not a private one.
+      render: java
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: lkrequest-java version
+      placeholder: "0.2.4"
+    validations:
+      required: true
+  - type: input
+    id: native-version
+    attributes:
+      label: Native library version
+      description: The output of `LkRequest.libraryVersion()`.
+      placeholder: "lkrequest-ffi/0.2.4"
+    validations:
+      required: true
+  - type: input
+    id: java-version
+    attributes:
+      label: Java version
+      description: The output of `java -version`.
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - macOS (Apple Silicon)
+        - Linux x86_64
+        - Windows x86_64
+        - Other, with a library given in lkrequest.library.path
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and stack traces
+      description: The full stack trace of any `LkException`, and native logs from `LkLog.initCallback(LogLevel.DEBUG, ...)` or `LkLog.initFile(...)` if they help.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the existing issues.
+          required: true
+        - label: I removed credentials, cookies and TLS key logs from this report.
+          required: true
