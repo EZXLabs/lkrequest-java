@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.ezxlabs</groupId>
     <artifactId>lkrequest</artifactId>
-    <version>0.1.0</version>
+    <version>0.1.1</version>
 
     <name>lkrequest-java</name>
     <description>Java bindings for lkrequest — an HTTP client with byte-level TLS / HTTP2 / HTTP3 fingerprint control, built on Java FFM (Panama)</description>

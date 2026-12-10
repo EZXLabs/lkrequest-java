@@ -14,7 +14,8 @@ import java.util.Objects;
 /**
  * Fingerprint preset queries: the preset names supported by the current native library ({@link #names()}), the
  * detail of one preset ({@link #detailJson(String)}, a JSON string that mirrors the library's profile structure) and
- * one preset as a reloadable profile bundle ({@link #exportJson(String)}).
+ * one preset as a reloadable profile bundle ({@link #exportJson(String)}). {@link #extractTlsProfile(String, byte[])}
+ * builds an editable TLS profile from a captured ClientHello instead of a preset.
  */
 public final class LkPreset {
 
@@ -67,6 +68,36 @@ public final class LkPreset {
             MemorySegment buffer = arena.allocate(Ffi.readLen(outLen) + 1);
             Ffi.check(LkFfi.lk_preset_export_json(n, n.byteSize(), buffer, buffer.byteSize(), outLen, outErr), outErr);
             return Ffi.utf8String(buffer, Ffi.readLen(outLen));
+        }
+    }
+
+    /**
+     * Extracts an editable TLS profile from one captured ClientHello, without network I/O. Pass
+     * {@link TlsProfileExtraction#profileJson()} to {@link ClientBuilder#tlsProfileJson(String)} after reading
+     * {@link TlsProfileExtraction#requiresReview()}; the whole extraction is not a profile.
+     *
+     * @param name        the name the profile gets; any string, the empty one included
+     * @param clientHello exactly one ClientHello: the handshake message alone, or the complete plaintext TLS records
+     *                    that carry it, reassembled from the TCP stream; a PCAP file is not accepted
+     * @throws LkException with {@link LkErrorCode#INVALID_ARGUMENT} if {@code clientHello} is not one complete
+     *                     ClientHello
+     */
+    public static TlsProfileExtraction extractTlsProfile(String name, byte[] clientHello) {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(clientHello, "clientHello");
+        LkRequest.init();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment n = Ffi.utf8(arena, name);
+            MemorySegment hello = Ffi.bytes(arena, clientHello);
+            MemorySegment outLen = Ffi.lenSlot(arena);
+            MemorySegment outErr = Ffi.ptrSlot(arena);
+            // A NULL buffer queries the length; the copy then needs room for the trailing NUL
+            Ffi.check(LkFfi.lk_tls_profile_extract_json(n, n.byteSize(), hello, hello.byteSize(),
+                    MemorySegment.NULL, 0, outLen, outErr), outErr);
+            MemorySegment buffer = arena.allocate(Ffi.readLen(outLen) + 1);
+            Ffi.check(LkFfi.lk_tls_profile_extract_json(n, n.byteSize(), hello, hello.byteSize(),
+                    buffer, buffer.byteSize(), outLen, outErr), outErr);
+            return TlsProfileExtraction.fromJson(Ffi.utf8String(buffer, Ffi.readLen(outLen)));
         }
     }
 

@@ -47,7 +47,7 @@
 
 - **浏览器指纹预设** — Chrome / Firefox / Safari 的 TLS + HTTP/2 指纹，按名字选用（`Client.create("chrome_150")`）；`Client.createDefault()` 使用 `chrome_155`；`LkPreset.names()` 列出当前库支持的 preset
 - **指纹随机化** — 每连接的 TLS 扩展顺序抖动（漂移 JA3、仍是真实浏览器）；跨层合成指纹需 `synthetic-fp` 特性的库
-- **自定义 profile** — `LkPreset.exportJson()` 把 preset 导出为完整的 profile bundle，改不改都可以再用 `presetJson()` / `presetFile()` 加载回来（bundle 被拒时 `LkException.presetError()` 给出原因）；`tlsProfileJson()` / `h2ProfileJson()` / `quicTlsProfileJson()` 单独替换某一层
+- **自定义 profile** — `LkPreset.exportJson()` 把 preset 导出为完整的 profile bundle，改不改都可以再用 `presetJson()` / `presetFile()` 加载回来（bundle 被拒时 `LkException.presetError()` 给出原因）；`tlsProfileJson()` / `h2ProfileJson()` / `quicTlsProfileJson()` 单独替换某一层；`LkPreset.extractTlsProfile()` 把抓到的 ClientHello 转成可编辑的 TLS profile
 - **同步 + 异步** — 每个请求都有 `send()` 与 `sendAsync()`（`CompletableFuture`，底层虚拟线程阻塞等待，`cancel(true)` 真正中止在途请求）
 - **流式响应** — `sendStreaming()` / `readAsync()` 分块读取大响应，`abort()` 主动中断
 - **HTTP/2 与 HTTP/3(QUIC)** — Alt-Svc 自动升级、`http3Only()` / `http3WithFallback()`、H3 头序控制（QUIC 需 `quic-h3` 特性的库）
@@ -80,14 +80,14 @@ Maven：
 <dependency>
     <groupId>com.ezxlabs</groupId>
     <artifactId>lkrequest</artifactId>
-    <version>0.1.0</version>
+    <version>0.1.1</version>
 </dependency>
 ```
 
 Gradle（Kotlin DSL）：
 
 ```kotlin
-implementation("com.ezxlabs:lkrequest:0.1.0")
+implementation("com.ezxlabs:lkrequest:0.1.1")
 ```
 
 ---
@@ -378,6 +378,19 @@ try (Client custom = Client.builder().presetJson(bundle).build()) {   // 或 pre
 ```
 
 `tlsProfileJson()`、`h2ProfileJson()`、`quicTlsProfileJson()` 用 `fingerprintInfoJson()` 报告的格式单独替换某一层。改过的字段本身并不能让流量与真实浏览器一致。
+
+也可以从真实握手出发，离线地从抓到的一个 ClientHello 中提取 TLS profile：
+
+```java
+byte[] clientHello = ...;   // 一个 ClientHello：握手消息本身或承载它的完整 TLS 记录，不接受 PCAP 文件
+TlsProfileExtraction extraction = LkPreset.extractTlsProfile("captured", clientHello);
+extraction.requiresReview().forEach(note -> System.out.println(note.field() + ": " + note.reason()));
+try (Client client = Client.builder().tlsProfileJson(extraction.profileJson()).build()) {
+    // ...
+}
+```
+
+提取出的 profile 每次连接都按抓到的顺序发送抓到的扩展。`requiresReview()` 列出一次抓包无法确定的内容，比如扩展是否乱序、padding 和 ECH；`observedJson()` 保留抓到时的原始字段。请抓取连向域名的连接：发往 IP 地址的 ClientHello 没有 `server_name` 扩展，从它提取的 profile 也没有。逐字节镜像抓到的 ClientHello 无法通过 C ABI 使用。
 
 ### 证书管理
 

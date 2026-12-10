@@ -141,7 +141,8 @@ public final class ClientBuilder extends NativeHandle {
 
     /**
      * Replaces the TLS layer of the preset with a native TLS profile, the form {@link Client#fingerprintInfoJson()}
-     * reports under {@code tls}. It takes precedence over {@link #preset} and {@link #presetJson} whichever is called
+     * reports under {@code tls} and {@link TlsProfileExtraction#profileJson()} holds for a profile extracted from a
+     * captured ClientHello. It takes precedence over {@link #preset} and {@link #presetJson} whichever is called
      * first, and leaves the other layers alone. Input is limited to 1 MiB and checked for structural validity; strict
      * ClientHello mirror templates are rejected.
      *

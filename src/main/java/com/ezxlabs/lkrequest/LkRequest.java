@@ -57,7 +57,8 @@ public final class LkRequest {
      * {@code "http3"}; since native 0.3.0 also {@code "tls-profile-json"}/{@code "h2-profile-json"}/
      * {@code "quic-tls-profile-json"}/{@code "preset-bundle-v2"}/{@code "tls-session-cache"}/
      * {@code "read-idle-timeout"}/{@code "optional-total-timeout"}/{@code "optional-phase-timeouts"}/
-     * {@code "extra-http-attempt-limit"}/{@code "connect-attempt-limit"}/{@code "attempt-summary"}.
+     * {@code "extra-http-attempt-limit"}/{@code "connect-attempt-limit"}/{@code "attempt-summary"}; since native
+     * 0.3.1 also {@code "tls-profile-extraction"}.
      * Any unknown name returns {@code false}.
      */
     public static boolean featureSupported(String name) {

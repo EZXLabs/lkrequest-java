@@ -142,6 +142,19 @@ class PresetTest {
     }
 
     /**
+     * chrome_159 (Windows Chrome 159.0.8154.59, upstream 0.3.1) keeps every layer of chrome_158; only the names
+     * differ.
+     */
+    @Test
+    void chrome159MatchesChrome158ExceptName() throws Exception {
+        assumePreset("chrome_159");
+        try (Client client = Client.create("chrome_159")) {
+            assertNotNull(client);
+        }
+        assertEquals(withoutNames(detail("chrome_158")), withoutNames(detail("chrome_159")));
+    }
+
+    /**
      * The default client, a builder without a preset and the {@code "default"} alias all use chrome_155 (upstream
      * moved the default off chrome_144); chrome_144 stays available by name.
      */

@@ -2,6 +2,20 @@
 
 All important changes to this project will be documented in this file.
 
+## lkrequest-java 0.1.1
+
+Bundles the lkrequest 0.3.1 native library (C ABI version 1).
+
+### Features
+
+- **TLS Profile Extraction**: `LkPreset.extractTlsProfile(name, clientHello)` turns one captured ClientHello, the handshake message or its complete TLS records, into an editable TLS profile without network I/O. The returned `TlsProfileExtraction` holds the profile for `ClientBuilder.tlsProfileJson(...)`, the fields as captured, and `requiresReview()` notes on what one capture cannot establish, such as extension shuffling, padding and ECH. The profile sends the captured extensions in their captured order on every connection. `LkRequest.featureSupported("tls-profile-extraction")` reports the capability. Strict ClientHello mirroring is not part of the C ABI.
+- **Chrome 159 Preset**: `chrome_159` (Windows Chrome 159.0.8154.59) has the same TLS, HTTP/2 and QUIC fingerprint as `chrome_158`. The default preset remains `chrome_155`.
+
+### Fixes
+
+- **HTTP/2 HPACK Indexing**: Pseudo-headers follow Chromium's HPACK indexing. An exact match uses an indexed field, `:authority` is inserted on a miss, and other pseudo-header misses are sent as literals without indexing.
+- **Dependency Advisories**: The native library upgrades cookie to 0.18.3, url to 2.5.9, hpke to 0.15.2 and serde_json to 1.0.157 to address RustSec findings.
+
 ## lkrequest-java 0.1.0
 
 Java bindings for the `lkrequest` Rust HTTP client, using Java's Foreign Function & Memory

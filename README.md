@@ -47,7 +47,7 @@ For browser fingerprint emulation, anti-detection research, and web scraping —
 
 - **Browser fingerprint presets** — Chrome / Firefox / Safari TLS + HTTP/2 fingerprints, selected by name (`Client.create("chrome_150")`); `Client.createDefault()` uses `chrome_155`; `LkPreset.names()` lists what the loaded library supports
 - **Fingerprint randomization** — per-connection TLS extension-order jitter (drifts JA3, still a real browser); cross-layer synthetic fingerprints require a library built with the `synthetic-fp` feature
-- **Custom profiles** — `LkPreset.exportJson()` writes a preset as a complete profile bundle that `presetJson()` / `presetFile()` load back, edited or not (`LkException.presetError()` says why a bundle was rejected); `tlsProfileJson()` / `h2ProfileJson()` / `quicTlsProfileJson()` replace a single layer
+- **Custom profiles** — `LkPreset.exportJson()` writes a preset as a complete profile bundle that `presetJson()` / `presetFile()` load back, edited or not (`LkException.presetError()` says why a bundle was rejected); `tlsProfileJson()` / `h2ProfileJson()` / `quicTlsProfileJson()` replace a single layer; `LkPreset.extractTlsProfile()` turns a captured ClientHello into an editable TLS profile
 - **Sync + async** — every request has `send()` and `sendAsync()` (`CompletableFuture`, backed by a virtual thread blocking on completion; `cancel(true)` truly aborts an in-flight request)
 - **Streaming responses** — `sendStreaming()` / `readAsync()` read large responses chunk by chunk; `abort()` interrupts
 - **HTTP/2 and HTTP/3(QUIC)** — Alt-Svc auto-upgrade, `http3Only()` / `http3WithFallback()`, H3 header ordering (QUIC requires a library built with the `quic-h3` feature)
@@ -80,14 +80,14 @@ Maven:
 <dependency>
     <groupId>com.ezxlabs</groupId>
     <artifactId>lkrequest</artifactId>
-    <version>0.1.0</version>
+    <version>0.1.1</version>
 </dependency>
 ```
 
 Gradle (Kotlin DSL):
 
 ```kotlin
-implementation("com.ezxlabs:lkrequest:0.1.0")
+implementation("com.ezxlabs:lkrequest:0.1.1")
 ```
 
 ---
@@ -378,6 +378,19 @@ try (Client custom = Client.builder().presetJson(bundle).build()) {   // or pres
 ```
 
 `tlsProfileJson()`, `h2ProfileJson()` and `quicTlsProfileJson()` replace a single layer with a profile in the form `fingerprintInfoJson()` reports. Edited fields do not by themselves make the traffic match a real browser.
+
+To start from a real handshake instead, extract a TLS profile from one captured ClientHello, offline:
+
+```java
+byte[] clientHello = ...;   // one ClientHello: the handshake message or its complete TLS records, not a PCAP file
+TlsProfileExtraction extraction = LkPreset.extractTlsProfile("captured", clientHello);
+extraction.requiresReview().forEach(note -> System.out.println(note.field() + ": " + note.reason()));
+try (Client client = Client.builder().tlsProfileJson(extraction.profileJson()).build()) {
+    // ...
+}
+```
+
+The profile sends the captured extensions in the captured order on every connection. `requiresReview()` lists what one capture cannot establish, such as shuffling, padding and ECH, and `observedJson()` keeps the fields as captured. Capture a connection made to a host name: a ClientHello sent to an IP address has no `server_name` extension, and neither has its profile. Mirroring a captured ClientHello byte for byte is not available through the C ABI.
 
 ### Certificate management
 

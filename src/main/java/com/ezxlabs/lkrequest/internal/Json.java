@@ -13,7 +13,8 @@ import java.util.Optional;
 
 /**
  * Reader for the small JSON documents native returns (cookie snapshots, diagnostics, attempt summaries, preset
- * names), and writer for the small settings documents it accepts (trust anchor policy and bindings).
+ * names, TLS profile extractions), and writer for the small settings documents it accepts (trust anchor policy and
+ * bindings) and for the profile documents passed back to it unchanged.
  *
  * <p>This is the only place that touches Jackson, and it hands out only the tree model: no Jackson type appears in
  * the public API, so swapping the library later means changing this class alone. Fields are read one by one rather
@@ -126,14 +127,43 @@ public final class Json {
         return List.copyOf(items);
     }
 
+    /** Reads a required array of objects as an immutable list. */
+    public static List<JsonNode> objectList(JsonNode object, String field) {
+        JsonNode value = member(object, field);
+        if (value == null) {
+            throw invalid("field '" + field + "' is missing or null");
+        }
+        if (!value.isArray()) {
+            throw invalid("field '" + field + "' must be an array but is " + value.getNodeType());
+        }
+        List<JsonNode> items = new ArrayList<>(value.size());
+        for (JsonNode item : value) {
+            if (!item.isObject()) {
+                throw invalid("field '" + field + "' must hold objects but holds " + item.getNodeType());
+            }
+            items.add(item);
+        }
+        return List.copyOf(items);
+    }
+
+    /** Reads a required object field as JSON text, for a document handed back to native as it is. */
+    public static String objectText(JsonNode object, String field) {
+        return write(optObject(object, field)
+                .orElseThrow(() -> invalid("field '" + field + "' is missing or null")));
+    }
+
     /** Writes string fields as a JSON object; Jackson escapes the values, so any string is safe to pass. */
     public static String object(Map<String, String> fields) {
         ObjectNode object = MAPPER.createObjectNode();
         fields.forEach(object::put);
+        return write(object);
+    }
+
+    /** Serializes a tree; it came from parsing or holds only strings, so writing cannot fail. */
+    private static String write(JsonNode node) {
         try {
-            return MAPPER.writeValueAsString(object);
+            return MAPPER.writeValueAsString(node);
         } catch (JsonProcessingException e) {
-            // Unreachable: an object of strings always serializes
             throw new IllegalStateException("cannot write JSON: " + e.getOriginalMessage(), e);
         }
     }

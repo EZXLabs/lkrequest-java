@@ -19000,6 +19000,71 @@ public class LkFfi {
         }
     }
 
+    private static class lk_tls_profile_extract_json {
+        public static final FunctionDescriptor DESC = FunctionDescriptor.of(
+            LkFfi.C_INT,
+            LkFfi.C_POINTER,
+            LkFfi.C_LONG,
+            LkFfi.C_POINTER,
+            LkFfi.C_LONG,
+            LkFfi.C_POINTER,
+            LkFfi.C_LONG,
+            LkFfi.C_POINTER,
+            LkFfi.C_POINTER
+        );
+
+        public static final MemorySegment ADDR = LkFfi.findOrThrow("lk_tls_profile_extract_json");
+
+        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
+    }
+
+    /**
+     * Function descriptor for:
+     * {@snippet lang=c :
+     * lk_status_t lk_tls_profile_extract_json(const char *name_ptr, size_t name_len, const uint8_t *client_hello_ptr, size_t client_hello_len, char *out_json, size_t out_json_capacity, size_t *out_json_len, lk_error_t **out_err)
+     * }
+     */
+    public static FunctionDescriptor lk_tls_profile_extract_json$descriptor() {
+        return lk_tls_profile_extract_json.DESC;
+    }
+
+    /**
+     * Downcall method handle for:
+     * {@snippet lang=c :
+     * lk_status_t lk_tls_profile_extract_json(const char *name_ptr, size_t name_len, const uint8_t *client_hello_ptr, size_t client_hello_len, char *out_json, size_t out_json_capacity, size_t *out_json_len, lk_error_t **out_err)
+     * }
+     */
+    public static MethodHandle lk_tls_profile_extract_json$handle() {
+        return lk_tls_profile_extract_json.HANDLE;
+    }
+
+    /**
+     * Address for:
+     * {@snippet lang=c :
+     * lk_status_t lk_tls_profile_extract_json(const char *name_ptr, size_t name_len, const uint8_t *client_hello_ptr, size_t client_hello_len, char *out_json, size_t out_json_capacity, size_t *out_json_len, lk_error_t **out_err)
+     * }
+     */
+    public static MemorySegment lk_tls_profile_extract_json$address() {
+        return lk_tls_profile_extract_json.ADDR;
+    }
+
+    /**
+     * {@snippet lang=c :
+     * lk_status_t lk_tls_profile_extract_json(const char *name_ptr, size_t name_len, const uint8_t *client_hello_ptr, size_t client_hello_len, char *out_json, size_t out_json_capacity, size_t *out_json_len, lk_error_t **out_err)
+     * }
+     */
+    public static int lk_tls_profile_extract_json(MemorySegment name_ptr, long name_len, MemorySegment client_hello_ptr, long client_hello_len, MemorySegment out_json, long out_json_capacity, MemorySegment out_json_len, MemorySegment out_err) {
+        var mh$ = lk_tls_profile_extract_json.HANDLE;
+        try {
+            if (TRACE_DOWNCALLS) {
+                traceDowncall("lk_tls_profile_extract_json", name_ptr, name_len, client_hello_ptr, client_hello_len, out_json, out_json_capacity, out_json_len, out_err);
+            }
+            return (int)mh$.invokeExact(name_ptr, name_len, client_hello_ptr, client_hello_len, out_json, out_json_capacity, out_json_len, out_err);
+        } catch (Throwable ex$) {
+           throw new AssertionError("should not reach here", ex$);
+        }
+    }
+
     private static class lk_trust_anchor_identity_from_der {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
             LkFfi.C_INT,
